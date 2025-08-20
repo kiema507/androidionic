@@ -1,0 +1,7 @@
+{
+  "name": "TE",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
