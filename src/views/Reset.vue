@@ -46,7 +46,7 @@
               label="Code de vérification (token)"
               label-placement="floating"
               fill="outline"
-              class="form-field"
+              class="form-field custom-focus"
               type="text"
               @blur="v$.token.$touch()"
               :class="{ 'ion-invalid': v$.token.$error && v$.token.$dirty }"
@@ -56,7 +56,7 @@
               <p v-if="v$.token.required.$invalid">Code de vérification requis.</p>
             </ion-text>
 
-            <ion-button expand="block" color="primary" class="ion-margin-top" @click="verifyToken">
+            <ion-button expand="block"  class="ion-margin-top  btn-login" @click="verifyToken">
               <ion-icon :icon="mailOutline"></ion-icon>
               Vérifier le code
             </ion-button>
@@ -68,7 +68,7 @@
               label="Nouveau mot de passe"
               label-placement="floating"
               fill="outline"
-              class="form-field"
+              class="form-field custom-focus"
               type="password"
               @blur="v$.newPassword.$touch()"
               :class="{ 'ion-invalid': v$.newPassword.$error && v$.newPassword.$dirty }"
@@ -84,7 +84,7 @@
               label="Confirmer le mot de passe"
               label-placement="floating"
               fill="outline"
-              class="form-field"
+              class="form-field custom-focus"
               type="password"
               @blur="v$.confirmPassword.$touch()"
               :class="{ 'ion-invalid': v$.confirmPassword.$error && v$.confirmPassword.$dirty }"
@@ -95,7 +95,7 @@
               <p v-if="v$.confirmPassword.sameAsPassword.$invalid">Les mots de passe ne correspondent pas.</p>
             </ion-text>
 
-            <ion-button expand="block" color="primary" class="ion-margin-top" @click="updatePassword">
+            <ion-button expand="block"  class="ion-margin-top btn-login" @click="updatePassword">
               <ion-icon :icon="mailOutline"></ion-icon>
               Reinitialiser
             </ion-button>
@@ -124,6 +124,7 @@ import { useRouter } from 'vue-router';
 import { arrowBackOutline, mailOutline } from 'ionicons/icons';
 import useVuelidate from '@vuelidate/core';
 import { required, email, minLength, sameAs } from '@vuelidate/validators';
+import axios from 'axios';
 
 
 // Données
@@ -176,7 +177,7 @@ const submitReset = async () => {
   }
 
   try {
-    const response = await axios.post('http://localhost/projet/ionic/traitement/api.php?action=resetpassword', {
+    const response = await axios.post('http://localhost/projet/ionic/traitcli/api.php?action=resetpassword', {
       email_util: email_util.value
     });
 
@@ -193,58 +194,58 @@ const submitReset = async () => {
 };
 
 // --- Step 2: Verify Token ---
-// const verifyToken = async () => {
-//   v$.value.$touch();
-//   const valid = await v$.value.$validate();
-//   if (!valid) {
-//     showToast('Veuillez saisir le code de vérification.', 'danger');
-//     return;
-//   }
+const verifyToken = async () => {
+  v$.value.$touch();
+  const valid = await v$.value.$validate();
+  if (!valid) {
+    showToast('Veuillez saisir le code de vérification.', 'danger');
+    return;
+  }
 
-//   try {
-//     const response = await axios.post('http://localhost/projet/ionic/traitement/api.php?action=verifytoken', {
-//       email_util: email_util.value,
-//       token: token.value
-//     });
+  try {
+    const response = await axios.post('http://localhost/projet/ionic/traitcli/api.php?action=verifytoken', {
+      email_util: email_util.value,
+      token: token.value
+    });
 
-//     if (response.data.success) {
-//       showToast('Code vérifié avec succès. Vous pouvez maintenant définir un nouveau mot de passe.', 'success');
-//       currentStep.value = 3; // Move to new password step
-//       v$.value.$reset(); // Reset validation state for next step
-//     } else {
-//       showToast(response.data.message || 'Code de vérification invalide.', 'danger');
-//     }
-//   } catch (error) {
-//     showToast('Erreur serveur lors de la vérification du code.', 'danger');
-//   }
-// };
+    if (response.data.success) {
+      showToast('Code vérifié avec succès. Vous pouvez maintenant définir un nouveau mot de passe.', 'success');
+      currentStep.value = 3; // Move to new password step
+      v$.value.$reset(); // Reset validation state for next step
+    } else {
+      showToast(response.data.message || 'Code de vérification invalide.', 'danger');
+    }
+  } catch (error) {
+    showToast('Erreur serveur lors de la vérification du code.', 'danger');
+  }
+};
 
 // --- Step 3: Update Password ---
-// const updatePassword = async () => {
-//   v$.value.$touch();
-//   const valid = await v$.value.$validate();
-//   if (!valid) {
-//     showToast('Veuillez vérifier les mots de passe saisis.', 'danger');
-//     return;
-//   }
+const updatePassword = async () => {
+  v$.value.$touch();
+  const valid = await v$.value.$validate();
+  if (!valid) {
+    showToast('Veuillez vérifier les mots de passe saisis.', 'danger');
+    return;
+  }
 
-//   try {
-//     const response = await axios.post('http://localhost/projet/ionic/traitement/api.php?action=updatepassword', {
-//       email_util: email_util.value,
-//       token: token.value,
-//       newPassword: newPassword.value
-//     });
+  try {
+    const response = await axios.post('http://localhost/projet/ionic/traitcli/api.php?action=updatepassword', {
+      email_util: email_util.value,
+      token: token.value,
+      newPassword: newPassword.value
+    });
 
-//     if (response.data.success) {
-//       showToast('Votre mot de passe a été mis à jour avec succès. Vous pouvez maintenant vous connecter.', 'success');
-//       setTimeout(() => router.push('/'), 2000);
-//     } else {
-//       showToast(response.data.message || 'Erreur lors de la mise à jour du mot de passe.', 'danger');
-//     }
-//   } catch (error) {
-//     showToast('Erreur serveur lors de la mise à jour du mot de passe.', 'danger');
-//   }
-// };
+    if (response.data.success) {
+      showToast('Votre mot de passe a été mis à jour avec succès. Vous pouvez maintenant vous connecter.', 'success');
+      setTimeout(() => router.push('/'), 2000);
+    } else {
+      showToast(response.data.message || 'Erreur lors de la mise à jour du mot de passe.', 'danger');
+    }
+  } catch (error) {
+    showToast('Erreur serveur lors de la mise à jour du mot de passe.', 'danger');
+  }
+};
 
 
 const login = () => {

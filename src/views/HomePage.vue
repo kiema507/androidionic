@@ -145,24 +145,24 @@ async function login() {
   }
 
     try {
-       router.push('/tabs/card');
-    // const response = await axios.post(
-    //   'http://localhost/projet/ionic/traitement/api.php?action=connecter',
-    //   {
-    //     nom: tel.value,
-    //     password: password.value
-    //   },
-    //   {
-    //     withCredentials: true // 👈 obligatoire pour que PHP reçoive/envoie la session
-    //   }
-    // );
+      //  router.push('/tabs/card');
+    const response = await axios.post(
+      'http://localhost/projet/ionic/traitcli/api.php?action=connecter',
+      {
+        nom: tel.value,
+        password: password.value
+      },
+      {
+        withCredentials: true // 👈 obligatoire pour que PHP reçoive/envoie la session
+      }
+    );
 
-    // if (response.data.success) {
-    //   // ✅ utilisateur connecté, session créée côté PHP
-    //   router.push('/menupage'); // redirection si besoin
-    // } else {
-    //   showToast(response.data.message || 'Identifiants incorrects.', 'danger')
-    // }
+    if (response.data.success) {
+      // ✅ utilisateur connecté, session créée côté PHP
+      router.push('/tabs/card'); // redirection si besoin
+    } else {
+      showToast(response.data.message || 'Identifiants incorrects.', 'danger')
+    }
   } catch (err) {
     showToast('Erreur de connexion au serveur.', 'danger')
   }
@@ -214,11 +214,24 @@ span {
   font-weight: 400;
   font-size: 14px;
   color: #6B8E23;
+  font-style: italic;
+}
+#header img {
+  margin-top: 15px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 5px solid #6B8E23;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+#header img:hover {
+  transform: scale(1.05) rotate(3deg);
 }
 img {
   margin-top: 10px;
-  width: 160px;
-  height: 160px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
   border: 7px solid #6B8E23;
   object-fit: cover;
@@ -233,8 +246,18 @@ ion-input.ion-invalid {
 }
 .login-card {
   margin-top: 60px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
+.login-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
 
 ion-text a {
   text-decoration: none;
@@ -249,7 +272,7 @@ ion-text a:hover {
 ion-text.ion-text-end {
   text-align: right;
 }
-.btn-login {
+/* .btn-login {
   margin-bottom: 20px;
   height: 44px;
   --border-radius: 10px;
@@ -258,6 +281,19 @@ ion-text.ion-text-end {
   font-weight: bold;
   letter-spacing: 0.5px;
   --background:linear-gradient(#6B8E23,#6B8E23);;
+} */
+
+.btn-login {
+  --background: linear-gradient(135deg, #7cb342, #558b2f);
+  color: white;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.btn-login:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 16px rgba(107, 142, 35, 0.3);
 }
 
 
@@ -268,8 +304,20 @@ ion-input {
 }
 
 /* Si tu veux mettre une couleur personnalisée au focus */
-ion-input.custom-focus {
-  --highlight-color-focused: #6B8E23; /* vert */
-  --color-focused: #6B8E23; /* texte et label en vert */
+/* ion-input.custom-focus {
+  --highlight-color-focused: #6B8E23;
+  --color-focused: #6B8E23; 
+} */
+
+ ion-input.custom-focus {
+  --background: #ffffff;
+  --border-color: #6B8E23;
+  --border-radius: 8px;
+  --highlight-color-focused: #7cb342;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  transition: all 0.2s ease;
 }
+
+
 </style>

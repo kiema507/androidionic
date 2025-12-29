@@ -7,293 +7,356 @@
             <ion-icon :icon="arrowBackOutline" slot="icon-only" />
           </ion-button>
         </ion-buttons>
-        <ion-title>Reserver un ticket</ion-title>
+        <ion-title>Réserver un ticket</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding couleur">
-         <ion-card class="login-card">
+      <!-- Étape 1 : Informations utilisateur -->
+      <ion-card v-if="step === 1" class="login-card">
         <div id="header">
           <h1>TICKET EXPRESS</h1>
-          <span>Reserver un ticket</span>
+          <span>Réserver un ticket</span>
         </div>
 
         <ion-card-content>
-          <ion-input
-            v-model="nom_util"
-            type="text"
-        
-            @blur="v$.nom_util.$touch()"
-            label="Nom utilisateur"
-            label-placement="floating"
-            fill="outline"
-            placeholder="Saisir votre nom de famille ici"
-            class="form-field custom-focus"
-            autocomplete="username"
-            :class="{ 'ion-invalid': v$.nom_util.$error && v$.nom_util.$dirty }"
-          />
-          <ion-text color="danger" v-if="v$.nom_util.$error && v$.nom_util.$dirty">
-            <p v-if="v$.nom_util.required.$invalid">Le nom est requis.</p>
-          </ion-text>
-
-          <ion-input
-            v-model="prenom_util" type="text" @blur="v$.nom_util.$touch()" label="Prenom utilisateur"
-            label-placement="floating"
-            fill="outline"
-            placeholder="Saisir votre prenom ici"
-            class="form-field custom-focus"
-            autocomplete="username"
-            :class="{ 'ion-invalid': v$.prenom_util.$error && v$.prenom_util.$dirty }"
-          />
-          <ion-text color="danger" v-if="v$.prenom_util.$error && v$.prenom_util.$dirty">
-            <p v-if="v$.prenom_util.required.$invalid">Le prenom est requis.</p>
-          </ion-text>
-
-          <ion-input
-            v-model="formattedPhone"
-            type="tel"
-        
-            @blur="v$.tel.$touch()"
-            label="Numéro de téléphone"
-            label-placement="floating"
-            fill="outline"
-            placeholder="Saisir votre numéro de téléphone ici"
-            class="form-field custom-focus"
-            autocomplete="username"
-            :class="{ 'ion-invalid': v$.tel.$error && v$.tel.$dirty }"
-          />
-          <ion-text color="danger" v-if="v$.tel.$error && v$.tel.$dirty">
-            <p v-if="v$.tel.required.$invalid">Le numéro de téléphone est requis.</p>
-          </ion-text>
-
-            <ion-input
-            v-model="email_util" type="email" @blur="v$.email_util.$touch()" label="Email utilisateur"
-            label-placement="floating"
-            fill="outline"
-            placeholder="Saisir votre email ici"
-            class="form-field custom-focus"
-            autocomplete="username"
-            :class="{ 'ion-invalid': v$.email_util.$error && v$.email_util.$dirty }"
-          />
-          <ion-text color="danger" v-if="v$.email_util.$error && v$.email_util.$dirty">
-            <p v-if="v$.email_util.required.$invalid">L'email est requis.</p>
-          </ion-text>
-
-          <ion-text color="danger" v-if="v$.email_util.$error && v$.email_util.$dirty">
-            <p v-if="v$.email_util.email.$invalid">Email invalide.</p>
-          </ion-text>
-  <ion-input
-    v-model="num_cnib"
-    type="text"
-    @blur="v$.num_cnib.$touch()"
-    label="Numero CNIB"
+         <!-- Sélecteur des compagnies -->
+  <ion-select
+    v-model="id_comp"
+    label="Sélectionner la compagnie"
     label-placement="floating"
     fill="outline"
-    placeholder="Saisir votre numero CNIB ici"
-    class="form-field custom-focus"
-    autocomplete="username"
-    :class="{ 'ion-invalid': v$.num_cnib.$error && v$.num_cnib.$dirty }"
-    @ionInput="formatCNIB"
-    @ionBlur="autoCompleteCNIB"
-    maxlength="9"
-  />
-          <ion-text color="danger" v-if="v$.num_cnib.$error && v$.num_cnib.$dirty">
-            <p v-if="v$.num_cnib.required.$invalid">La cnib est requis.</p>
-          </ion-text>
+    class="form-field custom-focus green-select"
+    interface="popover"
+    @ionChange="chargerTrajetClients"
+  >
+    <ion-select-option
+      v-for="c in compagnies"
+      :key="c.id_comp"
+      :value="c.id_comp"
+    >
+      {{ c.nom_comp }}
+    </ion-select-option>
+  </ion-select>
 
-          <div style="position: relative;">
-            <ion-input
-              v-model="password"
-              label="Mot de passe"
-              label-placement="floating"
-              :type="showPassword ? 'text' : 'password'"
-              fill="outline"
-              placeholder="Saisir votre mot de passe"
-              class="form-field custom-focus"
-              @blur="v$.password.$touch()"
-              autocomplete="current-password"
-              :class="{ 'ion-invalid': v$.password.$error && v$.password.$dirty }"
-            />
-            <ion-button
-              fill="clear"
-              size="small"
-              @click="togglePassword"
-              style="position: absolute; top: 10px; right: 10px; z-index: 2;"
-              :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-              class="coul"
+  <!-- Sélecteur des trajets -->
+  <ion-select
+    v-if="trajets.length > 0"
+    v-model="id_trajet"
+    label="Sélectionner le trajet"
+    label-placement="floating"
+    fill="outline"
+    class="form-field custom-focus green-select"
+    interface="popover"
+    @ionChange="chargerLocalites"
+  >
+    <ion-select-option
+      v-for="t in trajets"
+      :key="t.id_trajet"
+      :value="t.id_trajet"
+    >
+      {{ t.depart_trajet }} → {{ t.arrive_trajet }}
+    </ion-select-option>
+  </ion-select>
+
+          <!-- Sélecteur des localités -->
+           <div  v-if="localites.length > 0">
+          <ion-select
+            v-model="id_loc"
+            label="Sélectionner destination" 
+            label-placement="floating" 
+            fill="outline" 
+            class="form-field custom-focus green-select"
+            interface="popover"  @ionChange="chargerHeuresLocalite" 
+          >
+            <ion-select-option
+              v-for="l in localites"
+              :key="l.id_loc"
+              :value="l.id_loc"
             >
-              <ion-icon :icon="showPassword ? eyeOffOutline : eyeOutline" />
-            </ion-button>
-          </div>
-          <ion-text color="danger" v-if="v$.password.$error && v$.password.$dirty">
-            <p v-if="v$.password.required.$invalid">Le mot de passe est requis.</p>
-            <p v-if="v$.password.minLength.$invalid">Minimum 4 caractères requis.</p>
-            <p v-if="v$.password.maxLength.$invalid">Maximum 12 caractères requis.</p>
-          </ion-text>
+              {{ l.nom_loc }}
+            </ion-select-option>
+          </ion-select>
+          </div> 
+
+                     <ion-select
+            v-model="type_billet"
+            label="Sélectionner le type du billet"
+            label-placement="floating"
+            fill="outline"
+            interface="popover"
+            class="form-field custom-focus green-select"
+            @ionChange="chargerPrix"
+          >
+            <ion-select-option value="aller">Aller</ion-select-option>
+            <ion-select-option value="aller_retour">Aller-Retour</ion-select-option>
+          </ion-select>
+
+                    <!-- Prix automatiquement mis à jour -->
+          <ion-input
+            v-model="prix"
+            type="number"
+            label="Prix du ticket"
+            label-placement="floating"
+            fill="outline"
+            readonly
+            class="form-field custom-focus"
+          ></ion-input>
+    <!-- Bouton final -->
+
+           <ion-select
+             v-if="heures.length > 0"
+             v-model="id_hor"
+            label="Sélectionner l'heure de depart" 
+            label-placement="floating" 
+            fill="outline" 
+            class="form-field custom-focus green-select"
+            interface="popover"  >
+            <ion-select-option
+    v-for="h in heures"
+    :key="h"
+    :value="h"
+  >
+    {{ h }}
+  </ion-select-option>
+          </ion-select>
+
+          <ion-input type="date" label="Date du Voyage" label-placement="floating" fill="outline" class="form-field custom-focus green-select" />
 
 
 
-          <ion-button expand="block" class="ion-margin-top btn-login" @click="login">
-            Enregistrer
+         
+          <!-- Bouton suivant -->
+          <ion-button
+            expand="block"
+            class="ion-margin-top btn-login"
+            @click="goToReservation"
+          >
+            Suivant
           </ion-button>
-
-          <!-- Toast pour feedback -->
-          <ion-toast
-            :is-open="toastOpen"
-            :message="toastMessage"
-            :color="toastColor"
-            :duration="3000"
-            @didDismiss="toastOpen = false"
-          />
         </ion-card-content>
       </ion-card>
+
+      <!-- Étape 2 : Informations de réservation -->
+    <ion-card v-if="step === 2" class="reservation-card">
+  <div id="header">
+    <h2>Informations de réservation</h2>
+  </div>
+
+  <ion-card-content>
+    <!-- Sélecteur du type de billet -->
+    
+
+
+    <ion-button
+      expand="block"
+      class="ion-margin-top btn-login"
+      @click="enregistrerReservation"
+    >
+      Confirmer la réservation
+    </ion-button>
+
+    <!-- Retour -->
+    <ion-button
+      expand="block"
+      fill="outline"
+      color="medium"
+      class="ion-margin-top"
+      @click="step = 1"
+    >
+      Retour
+    </ion-button>
+  </ion-card-content>
+</ion-card>
+      <!-- Toast -->
+      <ion-toast
+        :is-open="toastOpen"
+        :message="toastMessage"
+        :color="toastColor"
+        :duration="3000"
+        @didDismiss="toastOpen = false"
+      />
     </ion-content>
   </ion-page>
 </template>
-<script setup lang="ts">
 
+
+<script setup>
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+import useVuelidate from '@vuelidate/core';
+import { required } from '@vuelidate/validators';
+import { arrowBackOutline } from 'ionicons/icons';
+import { toastController } from '@ionic/vue';
+
+// --- Ionic components ---
 import {
-  IonContent, IonHeader, IonPage, IonTitle, IonToolbar,
-  IonCard, IonCardContent, IonInput, IonButton, IonIcon, IonText, IonToast,IonButtons
-} from '@ionic/vue'
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { eyeOutline, eyeOffOutline,arrowBackOutline} from 'ionicons/icons'
-import useVuelidate from '@vuelidate/core'
-import { required, minLength, maxLength,email } from '@vuelidate/validators'
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
+  IonContent, IonIcon, IonCard, IonCardContent, IonSelect,
+  IonSelectOption, IonInput, IonToast
+} from '@ionic/vue';
 
-// Données
-const tel = ref('');
-const password = ref('');
-const showPassword = ref(false);
-const router = useRouter();
-const nom_util = ref('');
-const prenom_util = ref('');
-const email_util = ref('');
-const num_cnib = ref('');
+// ======= Références =======
+const step = ref(1);
+const id_comp = ref(null);
+const id_trajet = ref(null);
+const id_loc = ref(null);
+const id_hor = ref(null);
+const type_billet = ref(null);
+const prix = ref(0);
+const compagnies = ref([]);
+const trajets = ref([]);
+const localites = ref([]);
+const heures = ref([]);
 
-// Toast
-const toastOpen = ref(false)
-const toastMessage = ref('')
-const toastColor = ref('primary')
-const showToast = (message: string, color = 'primary') => {
-  toastMessage.value = message
-  toastColor.value = color
-  toastOpen.value = true
-}
+// ======= Toast =======
+const toastOpen = ref(false);
+const toastMessage = ref('');
+const toastColor = ref('primary');
 
-// Format téléphone : affichage formaté mais on envoie sans espace
-const formattedPhone = computed({
-  get: () => tel.value.replace(/\D/g, '').replace(/(.{2})/g, '$1 ').trim(),
-  set: (val: string) => {
-    tel.value = val.replace(/\D/g, '').slice(0, 8)
-  }
-})
+const showToast = async (message, color = 'primary') => {
+  const toast = await toastController.create({
+    message,
+    duration: 2000,
+    color
+  });
+  toast.present();
+};
 
-// Validation
+// ======= Validation =======
 const rules = {
-  nom_util:{required,minLength: minLength(2)},
-  prenom_util:{required,minLength: minLength(3),maxLength:maxLength(60)},
-  tel: { required },
-  email_util:{ required,email},
-  num_cnib:{required},
-  password: { required, minLength: minLength(4), maxLength: maxLength(12) }
-}
-const v$ = useVuelidate(rules, { tel, password ,nom_util,prenom_util,email_util,num_cnib})
-
-// Toggle mot de passe
-const togglePassword = () => {
-  showPassword.value = !showPassword.value
-}
-
-// Format en direct pendant la saisie
-const formatCNIB = (event) => {
-  let value = (event.detail.value || "").toUpperCase();
-
-  // Supprimer tout ce qui n'est pas chiffre, sauf la première lettre
-  if (!value.startsWith("B")) {
-    // Si le premier caractère n'est pas B, on le remplace par B
-    value = "B" + value.replace(/[^0-9]/g, "");
-  } else {
-    // Si ça commence par B, on garde B + uniquement les chiffres derrière
-    value = "B" + value.substring(1).replace(/[^0-9]/g, "");
-  }
-
-  // Limiter à B + 7 chiffres
-  value = value.substring(0, 8);
-
-  num_cnib.value = value;
+  id_comp: { required },
+  id_trajet: { required },
+  id_loc: { required }
 };
+const v$ = useVuelidate(rules, { id_comp, id_trajet, id_loc });
 
-// Complète avec des zéros au blur
-const autoCompleteCNIB = () => {
-  const match = num_cnib.value.match(/^B(\d{1,8})$/);
-  if (match) {
-    num_cnib.value = "B" + match[1].padStart(8, "0");
+// ======= Charger les compagnies =======
+const chargerCompagnies = async () => {
+  try {
+    const res = await axios.get('http://localhost/projet/ionic/traitcli/api.php?action=compagnies');
+    compagnies.value = res.data;
+  } catch (err) {
+    console.error(err);
+    showToast('Erreur lors du chargement des compagnies', 'danger');
   }
 };
 
-// Connexion
-async function login() {
-  v$.value.$touch()
-  const valid = await v$.value.$validate()
-  if (!valid) {
-    showToast('Veuillez remplir correctement tous les champs.', 'danger')
-    return
+// ======= Charger les trajets d’une compagnie =======
+const chargerTrajetClients = async () => {
+  if (!id_comp.value) return;
+  try {
+    const res = await axios.get(
+      `http://localhost/projet/ionic/traitcli/api.php?action=trajetclients&id_comp=${id_comp.value}`
+    );
+    trajets.value = res.data;
+  } catch (err) {
+    console.error(err);
+    showToast('Erreur lors du chargement des trajets', 'danger');
   }
+};
 
-    try {
-    const response = await axios.post(
-      'http://localhost/projet/ionic/traitement/api.php?action=connecter',
-      {
-        nom: tel.value,
-        password: password.value
-      },
-      {
-        withCredentials: true // 👈 obligatoire pour que PHP reçoive/envoie la session
-      }
+// ======= Charger les localités d’un trajet =======
+const chargerLocalites = async () => {
+  if (!id_trajet.value) return;
+  try {
+    const response = await axios.get(
+      `http://localhost/projet/ionic/traitcli/api.php?action=localitereses&id_trajet=${id_trajet.value}`
+    );
+    console.log('✅ Données localités :', response.data);
+    localites.value = response.data.data ?? response.data ?? [];
+  } catch (err) {
+    console.error(err);
+    showToast('Erreur lors du chargement des localités', 'danger');
+  }
+};
+
+
+
+// ======= Charger les heures d’une localité =======
+const chargerHeuresLocalite = async () => {
+  if (!id_loc.value) return;
+
+  try {
+    const res = await axios.get(
+      `http://localhost/projet/ionic/traitcli/api.php?action=heures_localite&id_loc=${id_loc.value}`
     );
 
-    if (response.data.success) {
-      // ✅ utilisateur connecté, session créée côté PHP
-      router.push('/menupage'); // redirection si besoin
+    console.log('🕒 Réponse heures :', res.data);
+
+    // ✅ On s'assure que ce soit toujours un tableau
+    if (Array.isArray(res.data)) {
+      heures.value = res.data;
+    } else if (res.data && Array.isArray(res.data.data)) {
+      heures.value = res.data.data;
     } else {
-      showToast(response.data.message || 'Identifiants incorrects.', 'danger')
+      heures.value = [];
     }
+
+    console.log('✅ Heures chargées :', heures.value);
+
+    // On recalcule le prix seulement si les heures sont bien là
+    if (heures.value.length > 0) {
+      chargerPrix();
+    } else {
+      showToast('Aucune heure disponible pour cette localité', 'warning');
+    }
+
   } catch (err) {
-    showToast('Erreur de connexion au serveur.', 'danger')
+    console.error('❌ Erreur lors du chargement des heures :', err);
+    showToast('Erreur lors du chargement des heures', 'danger');
+    heures.value = [];
+  }
+};
+
+// ======= Charger le prix selon le type de billet =======
+const chargerPrix = () => {
+  console.log('🔍 type_billet:', type_billet.value, 'id_loc:', id_loc.value);
+
+  const loc = localites.value.find(l => l.id_loc == id_loc.value);
+  console.log('✅ Localité trouvée :', loc);
+
+  if (!loc) {
+    showToast('Aucune donnée de prix trouvée pour cette localité', 'warning');
+    prix.value = 0;
+    return;
   }
 
-
-}
-
-
-const goToResetPassword = () => {
-  // router.push('/reset_password')
-  window.location.href='/reset_password';
-}
-
-  const goToRegister=()=> {
-    // Rediriger vers la page d'inscription
-    window.location.href='/inscription';
+  if (type_billet.value === 'aller') {
+    prix.value = loc.prix_aller ?? 0;
+  } else if (type_billet.value === 'aller_retour') {
+    prix.value = loc.prix_aller_retour ?? 0;
   }
 
+  console.log('💰 Prix calculé :', prix.value);
+};
 
+
+// ======= Étapes =======
+const goToReservation = async () => {
+  await v$.value.$validate();
+  if (v$.value.$invalid) {
+    showToast('Veuillez remplir correctement toutes les informations.', 'danger');
+    return;
+  }
+  step.value = 2;
+};
+
+// ======= Initialisation =======
+onMounted(() => {
+  chargerCompagnies();
+});
 </script>
+
 
 <style scoped>
 .background {
-  --background: linear-gradient(#6B8E23,#6B8E23);;
+  --background: linear-gradient(#6b8e23, #6b8e23);
   color: white;
 }
 
-.couleur{
-  --background: #f1fdf5 ;
-}
-
-
-.coul{
-  color: #6B8E23;
+.couleur {
+  --background: #f1fdf5;
 }
 
 #header {
@@ -305,68 +368,36 @@ const goToResetPassword = () => {
 h1 {
   font-weight: 900;
   font-size: 26px;
-  color: #6B8E23;
+  color: #6b8e23;
 }
 span {
   font-weight: 700;
   font-size: 20px;
-  color: #6B8E23;
-}
-img {
-  margin-top: 10px;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  border: 7px solid #6B8E23;
-  object-fit: cover;
+  color: #6b8e23;
 }
 .form-field {
   margin-bottom: 16px;
-  color: #6B8E23;
-}
-ion-input.ion-invalid {
-  --highlight-color-focused: red;
-  --border-color: red;
+  color: #6b8e23;
 }
 .login-card {
   margin-top: 60px;
-}
-
-
-ion-text a {
-  text-decoration: none;
-  font-weight: 500;
-  color: #6B8E23;
-  transition: color 0.3s ease;
-}
-ion-text a:hover {
-  color: #6B8E23;
-  text-decoration: none;
-}
-ion-text.ion-text-end {
-  text-align: right;
 }
 .btn-login {
   margin-bottom: 20px;
   height: 44px;
   --border-radius: 10px;
-  --padding-start: 24px;
-  --padding-end: 24px;
   font-weight: bold;
   letter-spacing: 0.5px;
-  --background:linear-gradient(#6B8E23,#6B8E23);
+  --background: linear-gradient(#6b8e23, #6b8e23);
 }
-
-
-/* Supprimer le bleu par défaut sur le focus */
-ion-input {
-  --highlight-color-focused: transparent; /* pas de bordure bleue */
-  --color-focused: inherit; /* texte garde la couleur normale */
+ion-input.custom-focus,
+ion-select.custom-focus {
+  --highlight-color-focused: #6b8e23;
+  --color-focused: #6b8e23;
 }
-
-/* Si tu veux mettre une couleur personnalisée au focus */
-ion-input.custom-focus {
-  --highlight-color-focused: #6B8E23; /* vert */
-  --color-focused: #6B8E23; /* texte et label en vert */
+.green-select {
+  --color: #2e7d32;
+  --placeholder-color: #2e7d32;
+  --border-radius: 10px;
 }
 </style>

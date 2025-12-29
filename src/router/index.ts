@@ -11,6 +11,7 @@ import Reset from '@/views/Reset.vue';
 import Ticket from '@/views/Ticket.vue';
 
 import promo from '@/views/promo.vue';
+import Modifierprofil from '@/views/Modifierprofil.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -40,13 +41,14 @@ const routes: Array<RouteRecordRaw> = [
       { path: 'compagnie', component: compagnie },
       { path: 'trajet', component: trajet },//
       { path: 'reservation', component: reservation },
-      { path:'promo',component:promo}//
+      { path:'promo',component:promo},//
+      {path:'ticket',component:Ticket}
     ]
   },
   {
-    path:'/ticket',
-    name:'ticket.index',
-    component:Ticket
+    path:'/profile',
+    name:'modif.index',
+    component:Modifierprofil
   }
 ]
 

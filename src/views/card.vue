@@ -1,36 +1,42 @@
 <template>
   <ion-page>
     <!-- Header -->
-    <ion-header :translucent="true">
-      <ion-toolbar class="background">
-        <ion-title class="ion-text-center">Page Accueil</ion-title>
-        <ion-buttons slot="end">
-          <ion-button id="user-menu-button">
-            <ion-icon :icon="ellipsisVertical" slot="icon-only"></ion-icon>
-          </ion-button>
-        </ion-buttons>
+<ion-header :translucent="true">
+  <ion-toolbar class="header-toolbar">
+    <div class="header-left">
+      <img src="/assets/avatar.jpg" alt="avatar" class="user-avatar" />
+      <div>
+        <h2>Bonjour 👋</h2>
+        <p>{{ user.prenom }} {{ user.nom }}</p>
+      </div>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button id="user-menu-button" color="light">
+        <ion-icon :icon="ellipsisVertical" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
 
-        <!-- Popover -->
-        <ion-popover
-          trigger="user-menu-button"
-          trigger-action="click"
-          @didDismiss="popoverOpen = false"
-        >
-          <ion-content>
-            <ion-list lines="none">
-              <ion-item button @click="modifierProfil">
-                <ion-icon :icon="pencilOutline" slot="start"></ion-icon>
-                <ion-label>Modifier le profil</ion-label>
-              </ion-item>
-              <ion-item button @click="deconnecter">
-                <ion-icon :icon="logInOutline" slot="start" color="danger"></ion-icon>
-                <ion-label color="danger">Déconnexion</ion-label>
-              </ion-item>
-            </ion-list>
-          </ion-content>
-        </ion-popover>
-      </ion-toolbar>
-    </ion-header>
+    <ion-popover
+      trigger="user-menu-button"
+      trigger-action="click"
+      @didDismiss="popoverOpen = false"
+    >
+      <ion-content>
+        <ion-list lines="none">
+          <ion-item button @click="modifierProfil">
+            <ion-icon :icon="pencilOutline" slot="start" color="primary"></ion-icon>
+            <ion-label>Modifier le profil</ion-label>
+          </ion-item>
+          <ion-item button @click="deconnecter">
+            <ion-icon :icon="logInOutline" slot="start" color="danger"></ion-icon>
+            <ion-label color="danger">Déconnexion</ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ion-popover>
+  </ion-toolbar>
+</ion-header>
+
 
     <!-- Contenu -->
     <ion-content class="ion-padding couleur">
@@ -55,10 +61,47 @@
               <p>
                 Réservez vos billets de bus en ligne pour tous vos déplacements à travers le pays des hommes intègres
               </p>
-              <ion-button expand="block" color="warning" class="cta-btn" @click="router.push('/ticket')">
+              <ion-button expand="block" color="warning" class="cta-btn" @click="router.push('/tabs/ticket')">
                 Réserver maintenant
               </ion-button>
             </div>
+          </ion-col>
+        </ion-row>
+
+
+        
+        <!-- Actions rapides -->
+        <ion-row>
+          <ion-col size="12">
+            <ion-card class="stat-card action-card">
+              <ion-card-header>
+                <ion-card-title>Actions rapides</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-grid class="no-padding">
+                  <ion-row>
+                    <ion-col size="12" size-md="6" class="mb-2">
+                      <ion-button expand="block" fill="outline" color="primary" @click="router.push('/tabs/ticket')">
+                        <ion-icon :icon="add" slot="start"></ion-icon>
+                        Réserver un ticket
+                      </ion-button>
+                    </ion-col>
+                    <ion-col size="12" size-md="6" class="mb-2">
+                      <ion-button expand="block" fill="outline" color="success" @click="router.push('/tabs/reservation')">
+                        <ion-icon :icon="add" slot="start"></ion-icon>
+                        Mes Réservations
+                      </ion-button>
+                    </ion-col>
+                    <ion-col size="12" size-md="6" class="mb-2">
+                      <ion-button expand="block" fill="solid" color="danger" @click="envoyerSOS">
+                        <ion-icon :icon="callOutline" slot="start"></ion-icon>
+                        SOS Assistance
+                      </ion-button>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-card-content>
+            </ion-card>
           </ion-col>
         </ion-row>
 
@@ -75,46 +118,6 @@
           </ion-col>
         </ion-row>
 
-        <!-- Actions rapides -->
-        <ion-row>
-          <ion-col size="12">
-            <ion-card class="stat-card action-card">
-              <ion-card-header>
-                <ion-card-title>Actions rapides</ion-card-title>
-              </ion-card-header>
-              <ion-card-content>
-                <ion-grid class="no-padding">
-                  <ion-row>
-                    <ion-col size="12" size-md="6" class="mb-2">
-                      <ion-button expand="block" fill="outline" color="primary" @click="router.push('/ticket')">
-                        <ion-icon :icon="add" slot="start"></ion-icon>
-                        Réserver un ticket
-                      </ion-button>
-                    </ion-col>
-                    <ion-col size="12" size-md="6" class="mb-2">
-                      <ion-button expand="block" fill="outline" color="success" @click="router.push('/tabs/reservation')">
-                        <ion-icon :icon="add" slot="start"></ion-icon>
-                        Mes Réservations
-                      </ion-button>
-                    </ion-col>
-                    <ion-col size="12" size-md="6" offset-md="3" class="mb-2">
-                      <ion-button expand="block" fill="outline" color="tertiary" @click="router.push('/nouvelutil')">
-                        <ion-icon :icon="add" slot="start"></ion-icon>
-                        Nous Contacter
-                      </ion-button>
-                    </ion-col>
-                    <ion-col size="12" size-md="6" class="mb-2">
-                      <ion-button expand="block" fill="solid" color="danger" @click="envoyerSOS">
-                        <ion-icon :icon="callOutline" slot="start"></ion-icon>
-                        SOS Assistance
-                      </ion-button>
-                    </ion-col>
-                  </ion-row>
-                </ion-grid>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        </ion-row>
 
         <!-- Pourquoi choisir -->
         <ion-row>
@@ -126,23 +129,35 @@
           </ion-col>
         </ion-row>
 
+        
+
         <ion-row class="ion-text-center">
-          <ion-col size="12" size-md="4">
-            <ion-icon :icon="busOutline" class="icon red"></ion-icon>
-            <h3>Choix varié</h3>
-            <p>Plus de 15 compagnies partenaires pour tous vos trajets</p>
-          </ion-col>
-          <ion-col size="12" size-md="4">
-            <ion-icon :icon="shieldCheckmarkOutline" class="icon green"></ion-icon>
-            <h3>Sécurisé</h3>
-            <p>Paiements sécurisés et garantie de remboursement</p>
-          </ion-col>
-          <ion-col size="12" size-md="4">
-            <ion-icon :icon="timeOutline" class="icon yellow"></ion-icon>
-            <h3>Disponible 24/7</h3>
-            <p>Réservez vos billets à tout moment, où que vous soyez</p>
-          </ion-col>
-        </ion-row>
+  <ion-col size="12" size-md="4">
+    <div class="icon-circle">
+      <ion-icon :icon="busOutline"></ion-icon>
+    </div>
+    <h3>Choix varié</h3>
+    <p>Plus de {{totalCompagnies }} compagnies partenaires pour tous vos trajets</p>
+  </ion-col>
+
+<ion-col size="12" size-md="4">
+  <div class="icon-circle red-circle">
+    <ion-icon :icon="shieldCheckmarkOutline"></ion-icon>
+  </div>
+  <h3>Sécurisé</h3>
+  <p>Paiements sécurisés et garantie de remboursement</p>
+</ion-col>
+
+  <!-- 3️⃣ Jaune -->
+  <ion-col size="12" size-md="4">
+    <div class="icon-circle yellow-circle">
+      <ion-icon :icon="timeOutline"></ion-icon>
+    </div>
+    <h3>Disponible 24/7</h3>
+    <p>Réservez vos billets à tout moment, où que vous soyez</p>
+  </ion-col>
+</ion-row>
+
       </ion-grid>
 
       <!-- Footer full width -->
@@ -210,47 +225,65 @@ import {
 import {
   bus, time, shieldCheckmark, star, person,
   pencilOutline, logInOutline, ellipsisVertical, searchOutline,
-  saveSharp,busOutline, shieldCheckmarkOutline, timeOutline,callOutline 
+  saveSharp,busOutline, shieldCheckmarkOutline, timeOutline,callOutline,airplaneOutline
 } from 'ionicons/icons';
 
-import { ref } from 'vue'
+import { ref,onMounted,watch } from 'vue'
 import { useRouter } from 'vue-router';
+import axios from 'axios';
+import Swal from 'sweetalert2'
 
+
+const user = ref({ prenom: '', nom: '' });
 const router = useRouter();
 const popoverOpen = ref(false);
 const villeDepart = ref('');
 const date = ref('');
 const compagnie = ref('');
 const trajet = ref(''); // pour le select de trajet
-
+const totalCompagnies = ref(0);
 const results = ref([]);
+const totalReservations = ref(0);
+const pointsTotal = ref(0)
 
-
-const stats = [
-  { icon: bus, value: '15+', label: 'Compagnies' },
+const stats = ref([
+  { icon: bus, value: 0, label: 'Compagnies' },
   { icon: time, value: '24/7', label: 'Service' },
-  { icon: shieldCheckmark, value: '100%', label: 'Sécurité' },
-  { icon: star, value: '4.5+', label: 'Note' },
-];
+  { icon: shieldCheckmark, value:  pointsTotal, label: 'Sécurité' },
+  { icon: airplaneOutline, value: totalReservations, label: 'Voyages/an' }, // à mettre à jour
+])
+
 
 function modifierProfil() {
   popoverOpen.value = false;
-  window.location.href = '/profil';
+  window.location.href = '/profile';
 }
 
 
-function deconnecter() {
-  popoverOpen.value = false;
-  window.location.href = '/home';
+async function deconnecter() {
+  try {
+    await axios.get(
+      'http://localhost/projet/ionic/traitcli/api.php?action=deconnecter',
+      { withCredentials: true } // Important pour envoyer les cookies
+    );
+
+
+     window.location.href = '/home';  // Remplace par ta route login exacte
+  } catch (error) {
+    console.error('Erreur de déconnexion', error);
+    alert("Erreur lors de la déconnexion");
+  }
 }
 
+watch(totalCompagnies, (val) => {
+  stats.value[0].value = val; // mise à jour réactive
+});
 
 function envoyerSOS() {
   // Pour SMS d’urgence :
   window.location.href = "sms:+22603278534?body=J'ai besoin d'aide immédiatement via Ticket Express";
 
-  // 👉 ou pour appel direct :
-  // window.location.href = "tel:+22603278534";
+
 }
 
 // --- Pull-to-refresh ---
@@ -263,12 +296,110 @@ const doRefresh = (event) => {
 };
 
 
+const chargerNombreCompagnies = async () => {
+  try {
+    const res = await axios.get('http://localhost/projet/ionic/traitcli/api.php?action=nombrecompagnies');
+    if (res.data && res.data.total !== undefined) {
+      totalCompagnies.value = res.data.total; // total depuis l'API
+    } else {
+      totalCompagnies.value = 0;
+    }
+  } catch (err) {
+    console.error("❌ Erreur lors du chargement des compagnies :", err);
+    totalCompagnies.value = 0;
+  }
+};
+
+const chargerNombreReservations = async () => {
+  try {
+    const res = await axios.get('http://localhost/projet/ionic/traitcli/api.php?action=nombrereservations');
+   if (res.data && res.data.total !== undefined) {
+  totalReservations.value = res.data.total;
+  stats.value[3].value = totalReservations.value;
+} else {
+  totalReservations.value = 0;
+  stats.value[3].value = 0;
+}
+  } catch (err) {
+    console.error("❌ Erreur lors du chargement des réservations :", err);
+    totalReservations.value = 0;
+    stats.value[3].value = 0;
+  }
+};
+
+
+
+// Fonction pour charger le nombre de réservations
+const chargerUtilisateur = async () => {
+  try {
+    const res = await axios.get('http://localhost/projet/ionic/traitcli/api.php?action=user', {
+      withCredentials: true
+    });
+    if (res.data && res.data.prenom && res.data.nom) {
+      user.value = res.data;
+    }
+  } catch (err) {
+    console.error("Erreur lors du chargement de l'utilisateur :", err);
+  }
+};
+
+
+const afficherpoints = async () => {
+  try {
+    const res = await axios.get("http://localhost/projet/ionic/traitcli/api.php?action=get_points_utilisateur", {
+      withCredentials: true
+    });
+
+    if (res.data?.points_total !== undefined) {
+      pointsTotal.value = res.data.points_total;
+
+      // Notification des points actuels
+      await Swal.fire({
+        icon: "success",
+        title: "🎉 Points de fidélité",
+        text: `Vous avez actuellement ${pointsTotal.value} points !`,
+        timer: 3000,
+        showConfirmButton: false
+      });
+
+      // Récompense spéciale
+      if (pointsTotal.value >= 10000) {
+        await Swal.fire({
+          icon: "gift",
+          title: "🎁 Félicitations !",
+          text: "Vous avez atteint 10 000 points ! Réduction de 10 % sur votre prochaine réservation ou un gadget offert !"
+        });
+      }
+    }
+  } catch (err) {
+    console.error("Erreur chargement points :", err);
+    Swal.fire("Erreur", "Impossible de charger vos points de fidélité.", "error");
+  }
+};
+
+
+onMounted(() => {
+  chargerNombreCompagnies();
+  chargerNombreReservations();
+  chargerUtilisateur(); // <-- Ajouté ici
+  afficherpoints();
+});
+
+
+
 </script>
 
 <style scoped>
+
+
 .background {
-  --background: #6B8E23;
+  --background: linear-gradient(90deg, #6B8E23 0%, #4e7017 100%);
   color: white;
+  font-weight: bold;
+}
+
+ion-title {
+  letter-spacing: 0.5px;
 }
 
 .couleur {
@@ -276,13 +407,18 @@ const doRefresh = (event) => {
 }
 
 /* HERO */
+
 .hero {
   text-align: center;
-  padding: 1rem;
-  background: linear-gradient(rgba(107,142,35,0.8), rgba(107,142,35,0.8)), url('/assets/route.jpg') center/cover no-repeat;
-  border-radius: 12px;
+  padding: 3rem 1rem;
+  background: 
+  linear-gradient(rgba(107,142,35,0.8), rgba(107,142,35,0.8)),
+    url('/assets/route.jpg') center/cover no-repeat;
+  border-radius: 18px;
   color: white;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+   box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  animation: fadeInHero 1s ease;
 }
 
 .hero h1 {
@@ -390,9 +526,17 @@ hr {
 }
 
 .cta-btn {
-  margin-top: 1rem;
-  --border-radius: 12px;
+  margin-top: 1.5rem;
   font-weight: bold;
+  --background: #ffc107;
+  --color: #333;
+  --border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cta-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.3);
 }
 
 ion-page {
@@ -403,6 +547,79 @@ ion-page {
 ion-content {
   flex: 1;
 }
+
+.icon-circle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: #28a745; /* vert */
+  margin-bottom: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.icon-circle ion-icon {
+  color: #fff; /* icône blanche */
+  font-size: 32px;
+}
+
+
+/* 🔴 Cercle rouge pour "Sécurisé" */
+.icon-circle.red-circle {
+  background-color: #dc3545; /* rouge Bootstrap */
+}
+
+
+
+.yellow-circle {
+  background-color: #ffc107; /* jaune */
+}
+
+
+@keyframes fadeInHero {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+.header-toolbar {
+  --background: linear-gradient(135deg, #6B8E23, #4e7017);
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid white;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.header-left h2 {
+  font-size: 0.9rem;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.header-left p {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
 
 
 </style>
